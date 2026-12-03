@@ -7,6 +7,7 @@ import AdminBookings from './Pages/AdminBookings';
 import AdminPanel from './Pages/AdminPanel';
 import CustomerProfileSetup from './Pages/CustomerProfileSetup';
 import DeliveryDashboard from './Pages/DeliveryDashboard';
+import AdminSetup from './Pages/AdminSetup';
 import './App.css';
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
         <Route path="/" element={<Signup />} />
         <Route path="/login" element={<Login />} />
         <Route path="/admin/login" element={<Login adminMode />} />
+        <Route path="/admin/setup" element={<AdminSetup />} />
         <Route path="/delivery/login" element={<Login deliveryMode />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/delivery" element={<DeliveryDashboard />} />

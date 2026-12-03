@@ -51,6 +51,41 @@ const register = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
+const adminSetupStatus = async (req, res, next) => {
+  try {
+    const setupKeyConfigured = Boolean(process.env.ADMIN_SETUP_KEY);
+    const adminExists = await User.exists({ role: 'admin' });
+    res.json({ success: true, available: setupKeyConfigured && !adminExists });
+  } catch (error) { next(error); }
+};
+
+const setupFirstAdmin = async (req, res, next) => {
+  try {
+    const setupKey = String(req.body.setupKey || '');
+    const configuredKey = process.env.ADMIN_SETUP_KEY || '';
+    const supplied = Buffer.from(setupKey);
+    const expected = Buffer.from(configuredKey);
+    if (!configuredKey || supplied.length !== expected.length || !crypto.timingSafeEqual(supplied, expected)) {
+      return res.status(403).json({ success: false, message: 'Invalid admin setup key.' });
+    }
+    if (await User.exists({ role: 'admin' })) return res.status(409).json({ success: false, message: 'An administrator account already exists. Sign in instead.' });
+
+    const firstName = String(req.body.firstName || '').trim();
+    const email = normalizeEmail(req.body.email);
+    const mobile = normalizeMobile(req.body.mobile);
+    const password = String(req.body.password || '');
+    if (!firstName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\+?[0-9\s()-]{10,16}$/.test(mobile) || password.length < 8) {
+      return res.status(400).json({ success: false, message: 'Enter your name, valid email, mobile number, and a password with at least 8 characters.' });
+    }
+    if (await User.exists({ $or: [{ email }, { mobile }] })) return res.status(409).json({ success: false, message: 'A user with this email or mobile already exists.' });
+
+    const user = await User.create({ firstName, email, mobile, password: await bcrypt.hash(password, 12), role: 'admin', isEmailVerified: true });
+    const tokens = issueTokens(user);
+    await user.save();
+    res.status(201).json({ success: true, message: 'Administrator account created.', ...tokens, user: publicUser(user) });
+  } catch (error) { next(error); }
+};
+
 const login = async (req, res, next) => {
   try {
     const identifier = String(req.body.identifier || req.body.email || '').trim();
@@ -202,4 +237,4 @@ const submitKyc = async (req, res, next) => {
   } catch (error) { next(error); }
 };
 
-export { register, login, logout, refresh, issueTokens, publicUser, sendOtpHandler as sendOtp, verifyOtp, sendOtpHandler as resendOtp, forgotPassword, resetPassword, me, updateMe, completeCustomerProfile, submitKyc };
+export { register, login, logout, refresh, issueTokens, publicUser, adminSetupStatus, setupFirstAdmin, sendOtpHandler as sendOtp, verifyOtp, sendOtpHandler as resendOtp, forgotPassword, resetPassword, me, updateMe, completeCustomerProfile, submitKyc };

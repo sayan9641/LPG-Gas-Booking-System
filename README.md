@@ -33,7 +33,7 @@ Open the Vite URL printed by the frontend. The app stores its accounts and booki
 - Administrators can review KYC submissions, browse customer accounts, and maintain the local cylinder stock count. KYC approval is an internal decision; Aadhaar checksum validation is not UIDAI authentication.
 - Payment is cash on delivery in this app. No card, UPI, or BPCL payment is processed.
 
-To enable the admin panel, register the trusted account first, then run `npm.cmd run make-admin -- admin@example.com` from `Backend`. The customer registration endpoint never grants administrator access. Sign out and back in so the new role is included in the session; use the **Admin sign in** link on the login page (or `/admin/login`) to open the panel at `/admin`. Stock starts at zero, so an administrator must enter the starting inventory before customers can book.
+To create the first administrator, set a long private `ADMIN_SETUP_KEY` in `Backend/.env`, open `/admin/setup`, and submit the setup key with the account details. The page is available only while the database has no administrators. After setup, sign in at `/admin/login`; the customer registration endpoint never grants administrator access. The command-line `npm.cmd run make-admin -- admin@example.com` remains available as a recovery option from `Backend`. Stock starts at zero, so an administrator must enter the starting inventory before customers can book.
 
 ## Administrator device verification
 

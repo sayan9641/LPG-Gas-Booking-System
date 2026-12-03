@@ -5,3 +5,7 @@ html, body, #root { min-height: 100%; }
 body { margin: 0; background: #f7f8fc; color: #152039; font-family: 'DM Sans', sans-serif; }
 button, input { font: inherit; }
 button { cursor: pointer; }
+.admin-setup-card { width: min(100%, 560px); }
+.admin-setup-card h1 { margin: 9px 0; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+.admin-setup-card > .muted { margin: 8px 0 22px; }
+.admin-setup-signin { margin-top: 20px; text-decoration: none; }

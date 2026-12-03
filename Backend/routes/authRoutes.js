@@ -7,6 +7,8 @@ const router = express.Router();
 const withUser = async (req, res, next) => { try { req.dbUser = await User.findById(req.user.id); if (!req.dbUser) return res.status(401).json({ success: false, message: 'User no longer exists' }); next(); } catch (error) { next(error); } };
 
 router.post('/register', auth.register);
+router.get('/admin-setup-status', auth.adminSetupStatus);
+router.post('/setup-admin', auth.setupFirstAdmin);
 router.post('/login', auth.login);
 router.post('/logout', authenticate, withUser, auth.logout);
 router.post('/refresh-token', auth.refresh);
